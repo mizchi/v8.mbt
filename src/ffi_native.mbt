@@ -5,7 +5,7 @@ extern "C" fn version_bytes_native() -> Bytes = "moonbit_v8_version_bytes"
 #borrow(source, error_out)
 extern "C" fn snapshot_create_native(
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_snapshot_create"
 
@@ -13,9 +13,9 @@ extern "C" fn snapshot_create_native(
 #borrow(snapshot, source, error_out)
 extern "C" fn snapshot_extend_native(
   snapshot : Bytes,
-  snapshot_len : Int,
+  snapshot_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_snapshot_extend"
 
@@ -29,7 +29,7 @@ extern "C" fn runtime_new_native(error_out : Bytes) -> UInt64 = "moonbit_v8_runt
 #borrow(snapshot, error_out)
 extern "C" fn runtime_new_with_snapshot_native(
   snapshot : Bytes,
-  snapshot_len : Int,
+  snapshot_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "moonbit_v8_runtime_new_with_snapshot"
 
@@ -41,9 +41,9 @@ extern "C" fn runtime_delete_native(handle : UInt64) -> Unit = "moonbit_v8_runti
 extern "C" fn runtime_load_module_native(
   handle : UInt64,
   specifier : Bytes,
-  specifier_len : Int,
+  specifier_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_load_module"
 
@@ -52,7 +52,7 @@ extern "C" fn runtime_load_module_native(
 extern "C" fn runtime_register_sync_json_op_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_register_sync_json_op"
 
@@ -61,11 +61,11 @@ extern "C" fn runtime_register_sync_json_op_native(
 extern "C" fn runtime_push_sync_json_op_response_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   payload_json : Bytes,
-  payload_json_len : Int,
+  payload_json_len : Int32,
   result_json : Bytes,
-  result_json_len : Int,
+  result_json_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_push_sync_json_op_response"
 
@@ -75,7 +75,7 @@ extern "C" fn runtime_push_sync_json_op_response_native(
 extern "C" fn runtime_register_sync_json_callback_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   call_closure : FuncRef[((Bytes) -> Bytes, Bytes) -> Bytes],
   callback : (Bytes) -> Bytes,
   error_out : Bytes,
@@ -115,7 +115,7 @@ extern "C" fn runtime_sync_json_op_delete_native(
 extern "C" fn runtime_register_sync_bytes_op_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_register_sync_bytes_op"
 
@@ -124,11 +124,11 @@ extern "C" fn runtime_register_sync_bytes_op_native(
 extern "C" fn runtime_push_sync_bytes_op_response_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   payload : Bytes,
-  payload_len : Int,
+  payload_len : Int32,
   result_bytes : Bytes,
-  result_bytes_len : Int,
+  result_bytes_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_push_sync_bytes_op_response"
 
@@ -138,7 +138,7 @@ extern "C" fn runtime_push_sync_bytes_op_response_native(
 extern "C" fn runtime_register_sync_bytes_callback_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   call_closure : FuncRef[((Bytes) -> Bytes, Bytes) -> Bytes],
   callback : (Bytes) -> Bytes,
   error_out : Bytes,
@@ -178,7 +178,7 @@ extern "C" fn runtime_sync_bytes_op_delete_native(
 extern "C" fn runtime_register_async_json_op_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_register_async_json_op"
 
@@ -188,7 +188,7 @@ extern "C" fn runtime_register_async_json_op_native(
 extern "C" fn runtime_register_async_json_callback_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   call_closure : FuncRef[((Bytes) -> Bytes, Bytes) -> Bytes],
   callback : (Bytes) -> Bytes,
   error_out : Bytes,
@@ -223,7 +223,7 @@ extern "C" fn runtime_resolve_async_json_op_native(
   handle : UInt64,
   op_id : UInt64,
   result_json : Bytes,
-  result_json_len : Int,
+  result_json_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_resolve_async_json_op"
 
@@ -233,7 +233,7 @@ extern "C" fn runtime_reject_async_json_op_native(
   handle : UInt64,
   op_id : UInt64,
   message : Bytes,
-  message_len : Int,
+  message_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_reject_async_json_op"
 
@@ -243,7 +243,7 @@ extern "C" fn runtime_reject_async_json_op_with_json_native(
   handle : UInt64,
   op_id : UInt64,
   error_json : Bytes,
-  error_json_len : Int,
+  error_json_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_reject_async_json_op_with_json"
 
@@ -252,7 +252,7 @@ extern "C" fn runtime_reject_async_json_op_with_json_native(
 extern "C" fn runtime_register_async_bytes_op_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_register_async_bytes_op"
 
@@ -262,7 +262,7 @@ extern "C" fn runtime_register_async_bytes_op_native(
 extern "C" fn runtime_register_async_bytes_callback_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   call_closure : FuncRef[((Bytes) -> Bytes, Bytes) -> Bytes],
   callback : (Bytes) -> Bytes,
   error_out : Bytes,
@@ -297,7 +297,7 @@ extern "C" fn runtime_resolve_async_bytes_op_native(
   handle : UInt64,
   op_id : UInt64,
   result_bytes : Bytes,
-  result_bytes_len : Int,
+  result_bytes_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_resolve_async_bytes_op"
 
@@ -307,7 +307,7 @@ extern "C" fn runtime_reject_async_bytes_op_native(
   handle : UInt64,
   op_id : UInt64,
   message : Bytes,
-  message_len : Int,
+  message_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_reject_async_bytes_op"
 
@@ -317,7 +317,7 @@ extern "C" fn runtime_reject_async_bytes_op_with_json_native(
   handle : UInt64,
   op_id : UInt64,
   error_json : Bytes,
-  error_json_len : Int,
+  error_json_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_reject_async_bytes_op_with_json"
 
@@ -326,9 +326,9 @@ extern "C" fn runtime_reject_async_bytes_op_with_json_native(
 extern "C" fn runtime_set_global_json_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   json : Bytes,
-  json_len : Int,
+  json_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_set_global_json"
 
@@ -337,7 +337,7 @@ extern "C" fn runtime_set_global_json_native(
 extern "C" fn runtime_get_global_json_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_get_global_json"
 
@@ -346,9 +346,9 @@ extern "C" fn runtime_get_global_json_native(
 extern "C" fn runtime_set_global_bytes_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   bytes : Bytes,
-  bytes_len : Int,
+  bytes_len : Int32,
   error_out : Bytes,
 ) -> Unit = "moonbit_v8_runtime_set_global_bytes"
 
@@ -357,7 +357,7 @@ extern "C" fn runtime_set_global_bytes_native(
 extern "C" fn runtime_get_global_bytes_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_get_global_bytes"
 
@@ -366,9 +366,9 @@ extern "C" fn runtime_get_global_bytes_native(
 extern "C" fn runtime_call_global_bytes_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   bytes : Bytes,
-  bytes_len : Int,
+  bytes_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_call_global_bytes"
 
@@ -377,9 +377,9 @@ extern "C" fn runtime_call_global_bytes_native(
 extern "C" fn runtime_call_global_json_native(
   handle : UInt64,
   name : Bytes,
-  name_len : Int,
+  name_len : Int32,
   args_json : Bytes,
-  args_json_len : Int,
+  args_json_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_call_global_json"
 
@@ -388,7 +388,7 @@ extern "C" fn runtime_call_global_json_native(
 extern "C" fn runtime_eval_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval"
 
@@ -397,7 +397,7 @@ extern "C" fn runtime_eval_native(
 extern "C" fn runtime_eval_json_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_json"
 
@@ -406,7 +406,7 @@ extern "C" fn runtime_eval_json_native(
 extern "C" fn runtime_eval_bytes_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_bytes"
 
@@ -415,7 +415,7 @@ extern "C" fn runtime_eval_bytes_native(
 extern "C" fn runtime_eval_promise_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "moonbit_v8_runtime_eval_promise"
 
@@ -424,9 +424,9 @@ extern "C" fn runtime_eval_promise_native(
 extern "C" fn runtime_eval_with_name_native(
   handle : UInt64,
   resource_name : Bytes,
-  resource_name_len : Int,
+  resource_name_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_with_name"
 
@@ -435,9 +435,9 @@ extern "C" fn runtime_eval_with_name_native(
 extern "C" fn runtime_eval_json_with_name_native(
   handle : UInt64,
   resource_name : Bytes,
-  resource_name_len : Int,
+  resource_name_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_json_with_name"
 
@@ -446,9 +446,9 @@ extern "C" fn runtime_eval_json_with_name_native(
 extern "C" fn runtime_eval_bytes_with_name_native(
   handle : UInt64,
   resource_name : Bytes,
-  resource_name_len : Int,
+  resource_name_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_bytes_with_name"
 
@@ -457,9 +457,9 @@ extern "C" fn runtime_eval_bytes_with_name_native(
 extern "C" fn runtime_eval_promise_with_name_native(
   handle : UInt64,
   resource_name : Bytes,
-  resource_name_len : Int,
+  resource_name_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "moonbit_v8_runtime_eval_promise_with_name"
 
@@ -475,7 +475,7 @@ extern "C" fn runtime_perform_microtask_checkpoint_native(
 extern "C" fn runtime_eval_async_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_async"
 
@@ -484,7 +484,7 @@ extern "C" fn runtime_eval_async_native(
 extern "C" fn runtime_eval_async_json_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_async_json"
 
@@ -493,7 +493,7 @@ extern "C" fn runtime_eval_async_json_native(
 extern "C" fn runtime_eval_async_bytes_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_async_bytes"
 
@@ -502,9 +502,9 @@ extern "C" fn runtime_eval_async_bytes_native(
 extern "C" fn runtime_eval_async_with_name_native(
   handle : UInt64,
   resource_name : Bytes,
-  resource_name_len : Int,
+  resource_name_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_async_with_name"
 
@@ -513,9 +513,9 @@ extern "C" fn runtime_eval_async_with_name_native(
 extern "C" fn runtime_eval_async_json_with_name_native(
   handle : UInt64,
   resource_name : Bytes,
-  resource_name_len : Int,
+  resource_name_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_async_json_with_name"
 
@@ -524,9 +524,9 @@ extern "C" fn runtime_eval_async_json_with_name_native(
 extern "C" fn runtime_eval_async_bytes_with_name_native(
   handle : UInt64,
   resource_name : Bytes,
-  resource_name_len : Int,
+  resource_name_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_async_bytes_with_name"
 
@@ -535,7 +535,7 @@ extern "C" fn runtime_eval_async_bytes_with_name_native(
 extern "C" fn runtime_eval_module_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_module"
 
@@ -544,7 +544,7 @@ extern "C" fn runtime_eval_module_native(
 extern "C" fn runtime_eval_module_handle_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "moonbit_v8_runtime_eval_module_handle"
 
@@ -553,9 +553,9 @@ extern "C" fn runtime_eval_module_handle_native(
 extern "C" fn runtime_eval_module_with_specifier_native(
   handle : UInt64,
   specifier : Bytes,
-  specifier_len : Int,
+  specifier_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_eval_module_with_specifier"
 
@@ -564,9 +564,9 @@ extern "C" fn runtime_eval_module_with_specifier_native(
 extern "C" fn runtime_eval_module_handle_with_specifier_native(
   handle : UInt64,
   specifier : Bytes,
-  specifier_len : Int,
+  specifier_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "moonbit_v8_runtime_eval_module_handle_with_specifier"
 
@@ -575,7 +575,7 @@ extern "C" fn runtime_eval_module_handle_with_specifier_native(
 extern "C" fn runtime_eval_module_handle_async_native(
   handle : UInt64,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "moonbit_v8_runtime_eval_module_handle_async"
 
@@ -584,9 +584,9 @@ extern "C" fn runtime_eval_module_handle_async_native(
 extern "C" fn runtime_eval_module_handle_async_with_specifier_native(
   handle : UInt64,
   specifier : Bytes,
-  specifier_len : Int,
+  specifier_len : Int32,
   source : Bytes,
-  source_len : Int,
+  source_len : Int32,
   error_out : Bytes,
 ) -> UInt64 = "moonbit_v8_runtime_eval_module_handle_async_with_specifier"
 
@@ -604,7 +604,7 @@ extern "C" fn runtime_module_get_export_json_native(
   handle : UInt64,
   module_handle : UInt64,
   export_name : Bytes,
-  export_name_len : Int,
+  export_name_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_module_get_export_json"
 
@@ -622,7 +622,7 @@ extern "C" fn runtime_module_get_export_bytes_native(
   handle : UInt64,
   module_handle : UInt64,
   export_name : Bytes,
-  export_name_len : Int,
+  export_name_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_module_get_export_bytes"
 
@@ -632,9 +632,9 @@ extern "C" fn runtime_module_call_export_json_native(
   handle : UInt64,
   module_handle : UInt64,
   export_name : Bytes,
-  export_name_len : Int,
+  export_name_len : Int32,
   args_json : Bytes,
-  args_json_len : Int,
+  args_json_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_module_call_export_json"
 
@@ -644,9 +644,9 @@ extern "C" fn runtime_module_call_export_bytes_native(
   handle : UInt64,
   module_handle : UInt64,
   export_name : Bytes,
-  export_name_len : Int,
+  export_name_len : Int32,
   bytes : Bytes,
-  bytes_len : Int,
+  bytes_len : Int32,
   error_out : Bytes,
 ) -> Bytes = "moonbit_v8_runtime_module_call_export_bytes"
 
@@ -662,7 +662,7 @@ extern "C" fn runtime_promise_state_native(
   handle : UInt64,
   promise_handle : UInt64,
   error_out : Bytes,
-) -> Int = "moonbit_v8_runtime_promise_state"
+) -> Int32 = "moonbit_v8_runtime_promise_state"
 
 ///|
 #borrow(error_out)

@@ -1,0 +1,8 @@
+_build
+target
+oden
+deps/rusty_v8
+src/build-stamps
+trace.json
+AGENTS.md
+CLAUDE.md

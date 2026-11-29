@@ -14,7 +14,7 @@ priv struct AsyncBytesTaskHandler {
 priv struct RuntimeAsyncLoopState {
   json_handlers : Map[String, AsyncJsonTaskHandler]
   bytes_handlers : Map[String, AsyncBytesTaskHandler]
-  mut pending_tasks : Int
+  mut pending_tasks : Int32
   mut is_running : Bool
 }
 
@@ -27,8 +27,8 @@ priv struct RuntimeResourceEntry {
 
 ///|
 priv struct RuntimeResourceTableState {
-  mut next_rid : Int
-  entries : Map[Int, RuntimeResourceEntry]
+  mut next_rid : Int32
+  entries : Map[Int32, RuntimeResourceEntry]
 }
 
 ///|
@@ -39,7 +39,7 @@ priv struct RuntimeCompatState {
 
 ///|
 pub struct RuntimeResource {
-  rid : Int
+  rid : Int32
   name : String
   is_ref : Bool
 }

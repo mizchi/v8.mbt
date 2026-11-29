@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub enum PromiseState {
   Pending
   Fulfilled
   Rejected
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub impl Show for PromiseState with fn output(self, logger) {
@@ -36,7 +37,7 @@ fn promise_handle_from_runtime(
 }
 
 ///|
-fn promise_state_from_code(code : Int) -> Result[PromiseState, V8Error] {
+fn promise_state_from_code(code : Int32) -> Result[PromiseState, V8Error] {
   match code {
     0 => Ok(PromiseState::Pending)
     1 => Ok(PromiseState::Fulfilled)
@@ -53,7 +54,7 @@ fn promise_runtime(handle : PromiseHandle) -> Runtime {
 ///|
 fn wait_for_promise_handle(
   handle : PromiseHandle,
-  remaining : Int,
+  remaining : Int32,
 ) -> Result[Unit, V8Error] {
   let state = handle.state()
   guard state is Ok(_) else { return Err(state.unwrap_err()) }
