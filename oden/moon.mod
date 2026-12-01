@@ -21,3 +21,5 @@ source = "src"
 preferred_target = "native"
 
 supported_targets = [ "native" ]
+
+options("--moonbit-unstable-prebuild": "scripts/prebuild.mjs")
