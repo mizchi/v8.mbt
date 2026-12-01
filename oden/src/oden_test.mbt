@@ -455,3 +455,16 @@ test "oden can install compat on raw runtime" {
     content="Ok(\"{\\\"hasSleep\\\":true,\\\"runTarget\\\":\\\"js\\\",\\\"hasInfo\\\":true}\")",
   )
 }
+
+///|
+using @oden {
+  type OdenCliRoute,
+  builder_new,
+  cli_manifest_json,
+  install,
+  plan_json,
+  prepare_run_runtime,
+  route_cli,
+  run_image_new,
+  version_text,
+}
