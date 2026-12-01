@@ -27,3 +27,6 @@ pub impl Show for V8Error with fn output(self, logger) {
     RuntimeClosed => logger.write_string("RuntimeClosed")
   }
 }
+
+///|
+pub extend V8Error with Show::{output, to_string}

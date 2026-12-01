@@ -2346,3 +2346,25 @@ async test "runtime can eval module handle string async for plain top level awai
   })
   @debug.debug_inspect(result, content="Ok(\"42\")")
 }
+
+///|
+using @v8 {
+  type PromiseState,
+  type V8Error,
+  eval_async_string,
+  eval_module_string,
+  eval_promise_json_async,
+  eval_string,
+  runtime_builder_new,
+  runtime_new,
+  runtime_new_with_snapshot,
+  snapshot_builder_new,
+  snapshot_create,
+  snapshot_extend,
+  utf8_decode_lossy,
+  utf8_encode,
+  version,
+  with_runtime,
+  with_runtime_async,
+  with_runtime_with_snapshot,
+}
