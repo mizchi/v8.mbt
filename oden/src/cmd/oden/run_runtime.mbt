@@ -5,12 +5,11 @@ struct OdenRunInvocation {
   guest_args : Array[String]
   target_dir : String
   cwd : String
-  is_release : Bool
 }
 
 ///|
 struct OdenJsRunResult {
-  exit_code : Int
+  exit_code : Int32
   stdout_lines : Array[String]
   stderr_lines : Array[String]
 }
@@ -74,7 +73,7 @@ fn parse_run_invocation(
     "src/main"
   }
   let trailing = if plan.argv.length() > 2 {
-    plan.argv[2:].to_array()
+    plan.argv[2:].to_owned()
   } else {
     []
   }
@@ -88,7 +87,6 @@ fn parse_run_invocation(
     guest_args,
     target_dir,
     cwd,
-    is_release: moon_args.contains("--release"),
   })
 }
 
@@ -117,58 +115,12 @@ fn resolve_path(cwd : String, path : String) -> String {
 }
 
 ///|
-fn last_path_segment(path : String) -> String {
-  match path.rev_find("/") {
-    Some(index) => path[index + 1:].to_string()
-    None => path
-  }
-}
-
-///|
-fn normalize_package_path(source_dir : String, package_path : String) -> String {
-  if package_path == source_dir {
-    ""
-  } else {
-    match package_path.strip_prefix(source_dir + "/") {
-      Some(rest) => rest.to_string()
-      None => package_path
-    }
-  }
-}
-
-///|
-fn module_stem(module_name : String) -> String {
-  last_path_segment(module_name)
-}
-
-///|
-fn resolve_js_artifact_path(
-  module_name : String,
-  source_dir : String,
-  package_path : String,
-  target_dir : String,
-  is_release : Bool,
-) -> String {
-  let profile_dir = if is_release { "release" } else { "debug" }
-  let build_root = join_path(
-    join_path(join_path(target_dir, "js"), profile_dir),
-    "build",
-  )
-  let normalized = normalize_package_path(source_dir, package_path)
-  if normalized.is_empty() {
-    join_path(build_root, module_stem(module_name) + ".js")
-  } else {
-    join_path(
-      join_path(build_root, normalized),
-      last_path_segment(normalized) + ".js",
-    )
-  }
-}
-
-///|
 fn build_run_compile_argv(invocation : OdenRunInvocation) -> Array[String] {
   let argv : Array[String] = ["build", invocation.package_path]
   invocation.moon_args.each(arg => argv.push(arg))
+  if !argv.contains("--output-json") {
+    argv.push("--output-json")
+  }
   if find_arg_flag_value(invocation.moon_args, "--target-dir") is None {
     argv.push("--target-dir")
     argv.push(invocation.target_dir)
@@ -177,28 +129,17 @@ fn build_run_compile_argv(invocation : OdenRunInvocation) -> Array[String] {
 }
 
 ///|
-async fn read_module_config(cwd : String) -> Result[(String, String), String] {
-  let moon_mod_path = resolve_path(cwd, "moon.mod.json")
-  let moon_mod_text = @fs.read_file(moon_mod_path).text() catch {
-    err =>
-      return Err("failed to read " + moon_mod_path + ": " + err.to_string())
+fn find_js_artifact(output : String) -> Result[String, String] {
+  for line in output.split("\n") {
+    let message = @json.parse(line) catch { _ => continue }
+    if message is Object(fields) &&
+      fields.get("$message_type") is Some(String("artifact")) &&
+      fields.get("target_backend") is Some(String("js")) &&
+      fields.get("path") is Some(String(path)) {
+      return Ok(path)
+    }
   }
-  let moon_mod = @json.parse(moon_mod_text) catch {
-    err =>
-      return Err("failed to parse " + moon_mod_path + ": " + err.to_string())
-  }
-  guard moon_mod is Object(fields) else {
-    return Err("moon.mod.json must be a JSON object")
-  }
-  let module_name = match fields.get("name") {
-    Some(String(name)) => name
-    _ => return Err("moon.mod.json must contain string name")
-  }
-  let source_dir = match fields.get("source") {
-    Some(String(source_dir)) => source_dir
-    _ => "src"
-  }
-  Ok((module_name, source_dir))
+  Err("moon build did not report a JavaScript artifact")
 }
 
 ///|
@@ -261,7 +202,7 @@ fn script_resource_name(path : String) -> String {
 }
 
 ///|
-fn parse_ascii_int(text : StringView) -> Result[Int, String] {
+fn parse_ascii_int(text : StringView) -> Result[Int32, String] {
   let len = text.length()
   if len == 0 {
     return Err("empty input")
@@ -294,7 +235,7 @@ fn parse_ascii_int(text : StringView) -> Result[Int, String] {
 }
 
 ///|
-fn read_guest_exit_code(runtime : @v8.Runtime) -> Result[Int, String] {
+fn read_guest_exit_code(runtime : @v8.Runtime) -> Result[Int32, String] {
   let value = runtime.eval_string(
     "(function(){ const oden = globalThis.Oden; const process = globalThis.process; if (typeof process === 'object' && process !== null && typeof process.exitCode === 'number') return String(process.exitCode | 0); if (typeof oden === 'object' && oden !== null && typeof oden.exitCode === 'number') return String(oden.exitCode | 0); return '0'; })()",
   )
@@ -316,7 +257,7 @@ fn guest_runtime_error_text(built_js_path : String, detail : String) -> String {
 
 ///|
 fn make_js_run_result(
-  exit_code : Int,
+  exit_code : Int32,
   stdout_lines : Ref[Array[String]],
   stderr_lines : Ref[Array[String]],
 ) -> OdenJsRunResult {
@@ -343,7 +284,7 @@ async fn run_built_js_on_runtime(
   }
   let prepared = prepare_guest_run_state(runtime, guest_args)
   guard prepared is Ok(_) else { return Err(prepared.unwrap_err()) }
-  let source = @fs.read_file(built_js_path).text() catch {
+  let source = @fs.read_text(built_js_path) catch {
     err =>
       return Err("failed to read " + built_js_path + ": " + err.to_string())
   }
@@ -373,14 +314,14 @@ async fn run_built_js_on_runtime(
 }
 
 ///|
-async fn write_output_line(text : String, stderr? : Bool = false) -> Unit {
+async fn write_output_line(text : String, stderr~ : Bool = false) -> Unit {
   let out = if stderr { @stdio.stderr } else { @stdio.stdout }
-  out.write(text + "\n")
+  out.text.write(text + "\n")
 }
 
 ///|
-async fn write_non_empty_output(text : String, stderr? : Bool = false) -> Unit {
-  let trimmed = text.trim(chars="\r\n").to_string()
+async fn write_non_empty_output(text : String, stderr~ : Bool = false) -> Unit {
+  let trimmed = text.trim(chars="\r\n").to_owned()
   if !trimmed.is_empty() {
     write_output_line(trimmed, stderr~)
   }
@@ -413,9 +354,7 @@ async fn read_cached_run_snapshot(
   target_dir : String,
 ) -> Result[Bytes, String]? {
   let snapshot_path = run_snapshot_cache_path(target_dir)
-  let snapshot = @fs.read_file(snapshot_path).binary() catch {
-    _ => return None
-  }
+  let snapshot = @fs.read_binary(snapshot_path) catch { _ => return None }
   Some(Ok(snapshot))
 }
 
@@ -428,7 +367,7 @@ async fn build_and_cache_run_snapshot(
   let snapshot = snapshot.unwrap()
   ensure_dir_exists(target_dir)
   let snapshot_path = run_snapshot_cache_path(target_dir)
-  @fs.write_file(snapshot_path, snapshot, create=0o644) catch {
+  @fs.write_binary(snapshot_path, snapshot, permission=0o644) catch {
     _ => ()
   }
   Ok(snapshot)
@@ -467,11 +406,11 @@ async fn load_run_runtime(target_dir : String) -> Result[@v8.Runtime, String] {
 ///|
 pub async fn execute_run_plan(
   plan : @oden_lib.OdenCliPlan,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   if plan.kind == "run" && plan.target == "js" {
     execute_js_run_plan(plan)
   } else {
-    try @process.run(plan.program, plan.argv, cwd=plan.cwd) |> Ok catch {
+    Ok(@process.run(plan.program, plan.argv[:], cwd=plan.cwd).exit_code) catch {
       err => Err(err.to_string())
     }
   }
@@ -480,7 +419,7 @@ pub async fn execute_run_plan(
 ///|
 async fn execute_js_run_plan(
   plan : @oden_lib.OdenCliPlan,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   execute_js_run_plan_in_cwd(plan, plan.cwd)
 }
 
@@ -488,34 +427,25 @@ async fn execute_js_run_plan(
 async fn execute_js_run_plan_in_cwd(
   plan : @oden_lib.OdenCliPlan,
   cwd : String,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   let invocation = parse_run_invocation(plan, cwd)
   guard invocation is Ok(_) else { return Err(invocation.unwrap_err()) }
   let invocation = invocation.unwrap()
   let build_argv = build_run_compile_argv(invocation)
-  let (code, stdout, stderr) = @process.collect_output(
+  let build = @process.run(
     "moon",
-    build_argv,
+    build_argv[:],
     cwd=invocation.cwd,
+    stdout=Collect,
+    stderr=Collect,
   )
-  if code != 0 {
-    write_non_empty_output(stdout.text())
-    write_non_empty_output(stderr.text(), stderr=true)
-    return Ok(code)
+  if build.exit_code != 0 {
+    write_non_empty_output(build.stdout_text())
+    write_non_empty_output(build.stderr_text(), stderr=true)
+    return Ok(build.exit_code)
   }
-  let module_config = read_module_config(invocation.cwd)
-  guard module_config is Ok(_) else { return Err(module_config.unwrap_err()) }
-  let (module_name, source_dir) = module_config.unwrap()
-  let built_js_path = resolve_path(
-    invocation.cwd,
-    resolve_js_artifact_path(
-      module_name,
-      source_dir,
-      invocation.package_path,
-      invocation.target_dir,
-      invocation.is_release,
-    ),
-  )
+  let artifact = find_js_artifact(build.stdout_text())
+  guard artifact is Ok(built_js_path) else { return Err(artifact.unwrap_err()) }
   let runtime = load_run_runtime(
     resolve_path(invocation.cwd, invocation.target_dir),
   )

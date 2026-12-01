@@ -202,7 +202,7 @@ fn embedded_v8_run_plan(
     "src/main"
   }
   let trailing = if plan.argv.length() > 2 {
-    plan.argv[2:].to_array()
+    plan.argv[2:].to_owned()
   } else {
     []
   }
@@ -225,7 +225,7 @@ fn build_plan_args(
   default_target : String?,
   extra_args : Array[String],
 ) -> Array[String] {
-  let argv = Array::default()
+  let argv : Array[String] = []
   argv.push(moon_subcommand)
   match path {
     Some(path) => argv.push(path)
@@ -260,7 +260,7 @@ fn route_exec_moon_command(
 ) -> OdenCliRoute {
   let (path, extra_args) = match args {
     [first, .. rest] if !starts_with_option(first) =>
-      (Some(first), rest.to_array())
+      (Some(first), rest.to_owned())
     _ => (None, args)
   }
   OdenCliRoute::Exec(OdenCliPlan::{
@@ -287,7 +287,7 @@ fn route_exec_moon_command(
 fn route_run_command(args : Array[String]) -> OdenCliRoute {
   let (path, extra_args) = match args {
     [first, .. rest] if !starts_with_option(first) =>
-      (Some(first), rest.to_array())
+      (Some(first), rest.to_owned())
     _ => (None, args)
   }
   let target = find_flag_value(extra_args, "--target").unwrap_or("js")
@@ -318,7 +318,7 @@ fn bundle_target_dir(target : String) -> String {
 fn route_bundle_command(args : Array[String]) -> OdenCliRoute {
   let (path, extra_args) = match args {
     [first, .. rest] if !starts_with_option(first) =>
-      (Some(first), rest.to_array())
+      (Some(first), rest.to_owned())
     _ => (None, args)
   }
   let target = find_flag_value(extra_args, "--target").unwrap_or("wasm-gc")
@@ -388,7 +388,7 @@ pub fn route_cli(args : Array[String]) -> Result[OdenCliRoute, String] {
     ["--version", ..] => Ok(OdenCliRoute::Version)
     ["version", ..] => Ok(OdenCliRoute::Version)
     ["manifest", ..] => Ok(OdenCliRoute::Manifest)
-    ["run", .. rest] => Ok(route_run_command(rest.to_array()))
+    ["run", .. rest] => Ok(route_run_command(rest.to_owned()))
     ["check", .. rest] =>
       Ok(
         route_exec_moon_command(
@@ -396,7 +396,7 @@ pub fn route_cli(args : Array[String]) -> Result[OdenCliRoute, String] {
           "check",
           Some("js"),
           None,
-          rest.to_array(),
+          rest.to_owned(),
         ),
       )
     ["test", .. rest] =>
@@ -406,12 +406,12 @@ pub fn route_cli(args : Array[String]) -> Result[OdenCliRoute, String] {
           "test",
           Some("js"),
           None,
-          rest.to_array(),
+          rest.to_owned(),
         ),
       )
-    ["bundle", .. rest] => Ok(route_bundle_command(rest.to_array()))
+    ["bundle", .. rest] => Ok(route_bundle_command(rest.to_owned()))
     ["fmt", .. rest] =>
-      Ok(route_exec_moon_command("fmt", "fmt", None, None, rest.to_array()))
+      Ok(route_exec_moon_command("fmt", "fmt", None, None, rest.to_owned()))
     ["info", .. rest] =>
       Ok(
         route_exec_moon_command(
@@ -419,11 +419,11 @@ pub fn route_cli(args : Array[String]) -> Result[OdenCliRoute, String] {
           "info",
           Some("js"),
           None,
-          rest.to_array(),
+          rest.to_owned(),
         ),
       )
-    ["task", .. rest] => Ok(route_task_command(rest.to_array()))
-    ["plan", .. rest] => route_plan_command(rest.to_array())
+    ["task", .. rest] => Ok(route_task_command(rest.to_owned()))
+    ["plan", .. rest] => route_plan_command(rest.to_owned())
     [command, ..] => Err("unknown oden subcommand: \{command}")
   }
 }

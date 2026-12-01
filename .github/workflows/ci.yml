@@ -79,3 +79,8 @@ jobs:
         run: just run
       - name: Test build scripts
         run: just scripts-test
+      - name: Test Oden CLI
+        if: runner.os == 'Linux'
+        run: |
+          just oden-check
+          just oden-test

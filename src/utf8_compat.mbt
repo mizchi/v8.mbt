@@ -48,7 +48,7 @@ fn utf8_push_codepoint(builder : StringBuilder, code : Int32) -> Unit {
 
 ///|
 pub fn utf8_decode_lossy(bytes : Bytes) -> String {
-  let builder = StringBuilder(size_hint=bytes.length())
+  let builder = StringBuilder(capacity=bytes.length())
   let mut i = 0
   while i < bytes.length() {
     let first = bytes[i].to_int()

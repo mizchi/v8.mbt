@@ -57,7 +57,7 @@ test "oden routes run command to moon js target" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="run:moon:js:.oden/run:run:src/main:--target:js")
+  inspect(result, content="run:moon:js:.oden/run:run:src/main:--target:js")
 }
 
 ///|
@@ -82,7 +82,7 @@ test "oden routes run command with wasm target to moon subprocess" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="run:moon:wasm-gc:none:run:src/main:--target:wasm-gc")
+  inspect(result, content="run:moon:wasm-gc:none:run:src/main:--target:wasm-gc")
 }
 
 ///|
@@ -113,7 +113,7 @@ test "oden routes bundle command to moon wasm build" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(
+  inspect(
     result,
     content="bundle:moon:wasm-gc:.oden/build/wasm-gc:build:app/main:--target:wasm-gc:--release:--target-dir:.oden/build/wasm-gc",
   )
@@ -127,7 +127,7 @@ test "oden keeps explicit target override" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="wasm:check:--target:wasm")
+  inspect(result, content="wasm:check:--target:wasm")
 }
 
 ///|
@@ -146,7 +146,7 @@ test "oden routes fmt command without target injection" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="fmt:moon:none:fmt:--check")
+  inspect(result, content="fmt:moon:none:fmt:--check")
 }
 
 ///|
@@ -167,7 +167,7 @@ test "oden routes info command to moon info js target" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="info:moon:js:info:--target:js")
+  inspect(result, content="info:moon:js:info:--target:js")
 }
 
 ///|
@@ -178,7 +178,7 @@ test "oden routes task summary to just" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="task:just:none:--summary")
+  inspect(result, content="task:just:none:--summary")
 }
 
 ///|
@@ -199,7 +199,7 @@ test "oden routes task arguments to just without rewriting" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="task:just:none:check:--target:native")
+  inspect(result, content="task:just:none:check:--target:native")
 }
 
 ///|
@@ -228,7 +228,7 @@ test "oden routes plan command without executing" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(
+  inspect(
     result,
     content="bundle:moon:wasm-gc:.oden/build/wasm-gc:build:app/main:--target:wasm-gc:--target-dir:.oden/build/wasm-gc",
   )
@@ -257,7 +257,7 @@ test "oden keeps explicit bundle target dir override" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(
+  inspect(
     result,
     content="js:dist/js:build:src/main:--target:js:--target-dir:dist/js",
   )
@@ -269,7 +269,7 @@ test "oden rejects empty plan command" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="plan requires a subcommand")
+  inspect(result, content="plan requires a subcommand")
 }
 
 ///|
@@ -279,7 +279,7 @@ test "oden can stringify plan json" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(
+  inspect(
     result.contains("\"name\":\"task\"").to_string() +
     ":" +
     result.contains("\"program\":\"just\"").to_string() +
@@ -306,7 +306,7 @@ test "oden can stringify bundle out dir in plan json" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(
+  inspect(
     result.contains("\"outDir\":\".oden/build/wasm-gc\"").to_string(),
     content="true",
   )
@@ -320,7 +320,7 @@ test "oden can stringify embedded v8 run plan json" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(
+  inspect(
     result.contains("\"execution\":\"embedded-v8\"").to_string() +
     ":" +
     result.contains("\"buildProgram\":\"moon\"").to_string() +
@@ -345,7 +345,7 @@ test "oden can stringify wasm run subprocess plan json" {
     Ok(_) => "unexpected"
     Err(err) => err
   }
-  @debug.debug_inspect(
+  inspect(
     result.contains("\"execution\":\"subprocess\"").to_string() +
     ":" +
     result.contains("\"target\":\"wasm\"").to_string() +
@@ -376,13 +376,13 @@ test "oden supports help and version aliases" {
     ) => "ok"
     _ => "unexpected"
   }
-  @debug.debug_inspect(result, content="ok")
+  inspect(result, content="ok")
 }
 
 ///|
 test "oden can expose version text" {
   let result = version_text()
-  @debug.debug_inspect(
+  inspect(
     result.contains("oden 0.0.0-mizchi-v8").to_string() +
     ":" +
     result.contains("v8 ").to_string() +
@@ -454,4 +454,17 @@ test "oden can install compat on raw runtime" {
     result,
     content="Ok(\"{\\\"hasSleep\\\":true,\\\"runTarget\\\":\\\"js\\\",\\\"hasInfo\\\":true}\")",
   )
+}
+
+///|
+using @oden {
+  type OdenCliRoute,
+  builder_new,
+  cli_manifest_json,
+  install,
+  plan_json,
+  prepare_run_runtime,
+  route_cli,
+  run_image_new,
+  version_text,
 }
