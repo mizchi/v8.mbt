@@ -92,7 +92,7 @@ test "run invocation splits moon args and guest args" {
       invocation.guest_args.join(",")
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="app/main:.oden/run:true:3:foo,bar")
+  inspect(result, content="app/main:.oden/run:true:3:foo,bar")
 }
 
 ///|
