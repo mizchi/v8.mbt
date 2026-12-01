@@ -1,92 +1,31 @@
-import fs from "node:fs"
-import path from "node:path"
-import process from "node:process"
-import { spawnSync } from "node:child_process"
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-function read_stdin() {
-  return new Promise((resolve, reject) => {
-    let text = ""
-    process.stdin.setEncoding("utf8")
-    process.stdin.on("data", (chunk) => {
-      text += chunk
-    })
-    process.stdin.on("end", () => resolve(text))
-    process.stdin.on("error", reject)
-  })
+const v8Root = new URL("../../", import.meta.url);
+const linkPath = fileURLToPath(
+  new URL("target/rusty_v8_bridge/release/librusty_v8_bridge.link", v8Root),
+);
+const systemFlags = {
+  darwin: "-lc++ -pthread -framework CoreFoundation",
+  linux: "-lstdc++ -ldl -pthread -lm",
+}[process.platform];
+if (systemFlags === undefined) {
+  throw new Error(`Oden does not support host platform ${process.platform}`);
 }
 
-function read_json(file_path) {
-  return JSON.parse(fs.readFileSync(file_path, "utf8"))
+if (!existsSync(linkPath)) {
+  const buildScript = fileURLToPath(new URL("src/scripts/build-rusty-v8.sh", v8Root));
+  const stamp = fileURLToPath(new URL("src/build-stamps/rusty_v8_build.stamp", v8Root));
+  const result = spawnSync("bash", [buildScript, stamp], {
+    cwd: v8Root,
+    stdio: ["ignore", 2, 2],
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-function resolve_v8_module_root(module_root) {
-  const moon_mod_path = path.join(module_root, "moon.mod.json")
-  if (fs.existsSync(moon_mod_path)) {
-    const moon_mod = read_json(moon_mod_path)
-    const dep_path = moon_mod.deps?.["mizchi/v8"]?.path
-    if (typeof dep_path === "string" && dep_path !== "") {
-      return path.resolve(module_root, dep_path)
-    }
-  }
-
-  const mooncakes_root = path.join(module_root, ".mooncakes", "mizchi", "v8")
-  if (fs.existsSync(path.join(mooncakes_root, "moon.mod.json"))) {
-    return mooncakes_root
-  }
-
-  throw new Error(
-    "failed to locate mizchi/v8; expected a local path dependency or .mooncakes/mizchi/v8",
-  )
-}
-
-function platform_link_flags(platform, module_root) {
-  const link_path = path.join(
-    module_root,
-    "target",
-    "rusty_v8_bridge",
-    "release",
-    "librusty_v8_bridge.link",
-  )
-  switch (platform) {
-    case "darwin":
-      return `${link_path} -lc++ -pthread -framework CoreFoundation`
-    case "linux":
-      return `${link_path} -lstdc++ -ldl -pthread -lm`
-    default:
-      throw new Error(`oden prebuild does not support host platform ${platform}`)
-  }
-}
-
-const raw_input = await read_stdin()
-const input = raw_input.trim() === "" ? {} : JSON.parse(raw_input)
-const module_root = input.paths?.module_root ?? process.cwd()
-const v8_root = resolve_v8_module_root(module_root)
-const build_script = path.join(v8_root, "src", "scripts", "build-rusty-v8.sh")
-const stamp_path = path.join(v8_root, "src", "build-stamps", "rusty_v8_build.stamp")
-const link_path = path.join(
-  v8_root,
-  "target",
-  "rusty_v8_bridge",
-  "release",
-  "librusty_v8_bridge.link",
-)
-
-if (!fs.existsSync(link_path)) {
-  const result = spawnSync("bash", [build_script, stamp_path], {
-    cwd: v8_root,
-    env: process.env,
-    stdio: "inherit",
-  })
-
-  if (result.status !== 0) {
-    process.exit(result.status ?? 1)
-  }
-}
-
-process.stdout.write(
-  JSON.stringify({
-    vars: {
-      MIZCHI_V8_CC_LINK_FLAGS: platform_link_flags(process.platform, v8_root),
-    },
-  }),
-)
+const library = `'${linkPath.replaceAll("'", "'\\''")}'`;
+process.stdout.write(JSON.stringify({
+  vars: { MIZCHI_V8_CC_LINK_FLAGS: `${library} ${systemFlags}` },
+}));

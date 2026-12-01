@@ -1,9 +1,13 @@
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "moonbitlang/core/debug",
 }
 
 supported_targets = "native"
+
+// V8 fallible operations deliberately expose Result as data to their callers.
+
+warnings = "-78"
 
 options(
   "pre-build": [

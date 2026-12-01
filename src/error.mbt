@@ -1,12 +1,13 @@
 ///|
 /// Public error contract for V8 runtime operations.
+#derive(Eq, @debug.Debug)
 pub suberror V8Error {
   DependencyMissing(String)
   ModuleClosed
   NativeError(String)
   PromiseClosed
   RuntimeClosed
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub impl Show for V8Error with fn output(self, logger) {
@@ -26,3 +27,6 @@ pub impl Show for V8Error with fn output(self, logger) {
     RuntimeClosed => logger.write_string("RuntimeClosed")
   }
 }
+
+///|
+pub extend V8Error with Show::{output, to_string}

@@ -15,7 +15,7 @@ async fn ensure_dir(path : String) -> Unit {
 
 ///|
 async fn write_text_file(path : String, content : String) -> Unit {
-  @fs.write_file(path, content, create=0o644)
+  @fs.write_text(path, content, permission=0o644)
 }
 
 ///|
@@ -33,44 +33,26 @@ fn new_run_runtime() -> Result[@v8.Runtime, String] {
 ///|
 async fn write_temp_run_module(
   dir : String,
-  async_main? : Bool = false,
+  async_main~ : Bool = false,
 ) -> Unit {
   ensure_dir(dir)
   ensure_dir(dir + "/src")
   ensure_dir(dir + "/src/main")
-  let moon_mod = if async_main {
-    (
-      #|{
-      #|  "name": "tmp/oden_run_fixture",
-      #|  "version": "0.3.0",
-      #|  "source": "src",
-      #|  "deps": {
-      #|    "moonbitlang/async": "0.16.8"
-      #|  }
-      #|}
-    )
-  } else {
-    (
-      #|{
-      #|  "name": "tmp/oden_run_fixture",
-      #|  "version": "0.3.0",
-      #|  "source": "src"
-      #|}
-    )
-  }
-  write_text_file(dir + "/moon.mod.json", moon_mod)
+  let moon_mod =
+    #|name = "tmp/oden_run_fixture"
+    #|version = "0.3.0"
+    #|source = "src"
+  write_text_file(dir + "/moon.mod", moon_mod)
   let moon_pkg = if async_main {
     (
       #|import {
-      #|  "moonbitlang/async",
+      #|  "moonbitlang/core/async",
       #|}
       #|
-      #|options("is-main": true)
+      #|pkgtype(kind: "executable")
     )
   } else {
-    (
-      #|options("is-main": true)
-    )
+    "pkgtype(kind: \"executable\")"
   }
   write_text_file(dir + "/src/main/moon.pkg", moon_pkg)
   let main_source = if async_main {
@@ -103,34 +85,24 @@ test "run invocation splits moon args and guest args" {
       ":" +
       invocation.target_dir +
       ":" +
-      invocation.is_release.to_string() +
+      invocation.moon_args.contains("--release").to_string() +
       ":" +
       invocation.moon_args.length().to_string() +
       ":" +
       invocation.guest_args.join(",")
     Err(err) => err
   }
-  @debug.debug_inspect(result, content="app/main:.oden/run:true:3:foo,bar")
+  inspect(result, content="app/main:.oden/run:true:3:foo,bar")
 }
 
 ///|
-test "resolve js artifact path for nested package" {
-  @debug.debug_inspect(
-    resolve_js_artifact_path(
-      "tmp/oden_run_fixture", "src", "src/main", ".oden/run", false,
-    ),
-    content=".oden/run/js/debug/build/main/main.js",
-  )
-}
-
-///|
-test "resolve js artifact path for root package" {
-  @debug.debug_inspect(
-    resolve_js_artifact_path(
-      "tmp/oden_run_fixture", "src", "src", ".oden/run", true,
-    ),
-    content=".oden/run/js/release/build/oden_run_fixture.js",
-  )
+test "read the JavaScript artifact reported by moon build" {
+  let output =
+    #|{"$message_type":"diagnostic","level":"warning"}
+    #|{"$message_type":"artifact","target_backend":"native","path":"/tmp/main.exe"}
+    #|{"$message_type":"artifact","target_backend":"js","path":"/tmp/main.js"}
+  assert_eq(find_js_artifact(output).unwrap(), "/tmp/main.js")
+  assert_true(find_js_artifact("") is Err(_))
 }
 
 ///|
@@ -252,8 +224,8 @@ async test "run image cache is materialized under target dir" {
     }
     Err(err) => Err(err)
   }
-  let cache_exists = @fs.read_file(cache_snapshot_path(target_dir)).binary() catch {
-    _ => Bytes::default()
+  let cache_exists = @fs.read_binary(cache_snapshot_path(target_dir)) catch {
+    _ => Default::default()
   }
   @debug.debug_inspect(
     result.map(value => value + ":" + (cache_exists.length() > 0).to_string()),

@@ -54,7 +54,7 @@ fn deno_core_unref_resource_op_name() -> String {
 }
 
 ///|
-fn parse_deno_delay_ms(payload_json : String) -> Result[Int, String] {
+fn parse_deno_delay_ms(payload_json : String) -> Result[Int32, String] {
   let delay = parse_resource_rid(payload_json)
   guard delay is Ok(_) else { return Err(delay.unwrap_err()) }
   if delay.unwrap() <= 0 {
@@ -65,7 +65,7 @@ fn parse_deno_delay_ms(payload_json : String) -> Result[Int, String] {
 }
 
 ///|
-fn json_int(value : Int) -> String {
+fn json_int(value : Int32) -> String {
   Json::number(value.to_double(), repr=value.to_string()).stringify()
 }
 

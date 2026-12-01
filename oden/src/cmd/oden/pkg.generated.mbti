@@ -2,7 +2,7 @@
 package "mizchi/oden/cmd/oden"
 
 // Values
-pub async fn execute_run_plan(@mizchi/oden.OdenCliPlan) -> Result[Int, String]
+pub async fn execute_run_plan(@mizchi/oden.OdenCliPlan) -> Result[Int32, String]
 
 // Errors
 
@@ -14,4 +14,3 @@ type OdenRunInvocation
 // Type aliases
 
 // Traits
-

@@ -1,5 +1,5 @@
 ///|
-extern "C" fn native_ptr_sizeof() -> Int = "moonbit_ptr_sizeof"
+extern "C" fn native_ptr_sizeof() -> Int32 = "moonbit_ptr_sizeof"
 
 ///|
 #borrow(bytes)

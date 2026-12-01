@@ -1,9 +1,16 @@
 import {
-  "moonbitlang/core/debug" @debug,
-  "mizchi/v8" @v8,
+  "mizchi/v8",
 }
 
+import {
+  "moonbitlang/core/debug",
+} for "test"
+
 supported_targets = "native"
+
+// Keep the Result-based V8 contract in Oden's public API.
+
+warnings = "-78"
 
 options(
   link: { "native": { "cc-link-flags": "${build.MIZCHI_V8_CC_LINK_FLAGS}" } },

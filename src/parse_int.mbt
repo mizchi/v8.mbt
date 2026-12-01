@@ -1,5 +1,5 @@
 ///|
-fn parse_ascii_int(text : StringView) -> Result[Int, String] {
+fn parse_ascii_int(text : StringView) -> Result[Int32, String] {
   let len = text.length()
   if len == 0 {
     return Err("empty input")

@@ -2,8 +2,8 @@
 
 `mizchi/oden` は、`mizchi/v8` の上に載せる `oden` CLI/runtime 実験用 module です。
 
-- `moon.mod.json` を root の `mizchi/v8` とは分離
-- local path dependency で `..` の `mizchi/v8` を参照
+- `moon.mod` をルートの `mizchi/v8` と分離
+- `moon.work` でルートの `mizchi/v8` を参照
 - `Oden` CLI layer はこの module 側で管理
 - 将来 `oden/` ディレクトリごと別 repo に切り出しやすい構成
 

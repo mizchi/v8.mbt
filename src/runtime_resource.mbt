@@ -18,7 +18,7 @@ fn close_resource_entry(entry : RuntimeResourceEntry) -> Unit {
 ///|
 fn runtime_take_resource_entry(
   runtime : Runtime,
-  rid : Int,
+  rid : Int32,
 ) -> RuntimeResourceEntry? {
   let entry = runtime.state.val.resources.entries.get(rid)
   match entry {
@@ -36,7 +36,7 @@ fn runtime_add_resource_entry(
   name : String,
   on_close : (() -> Unit)?,
   is_ref : Bool,
-) -> Result[Int, V8Error] {
+) -> Result[Int32, V8Error] {
   let open = ensure_resource_runtime_open(runtime)
   guard open is Ok(_) else { return Err(open.unwrap_err()) }
   let rid = runtime.state.val.resources.next_rid
@@ -52,7 +52,7 @@ fn runtime_add_resource_entry(
 ///|
 fn runtime_resource_exists(
   runtime : Runtime,
-  rid : Int,
+  rid : Int32,
 ) -> Result[Bool, V8Error] {
   let open = ensure_resource_runtime_open(runtime)
   guard open is Ok(_) else { return Err(open.unwrap_err()) }
@@ -62,7 +62,7 @@ fn runtime_resource_exists(
 ///|
 fn runtime_set_resource_ref_state(
   runtime : Runtime,
-  rid : Int,
+  rid : Int32,
   is_ref : Bool,
 ) -> Result[Bool, V8Error] {
   let open = ensure_resource_runtime_open(runtime)
@@ -98,7 +98,7 @@ fn runtime_resource_list_json(runtime : Runtime) -> Result[String, V8Error] {
 }
 
 ///|
-fn parse_resource_rid(payload_json : String) -> Result[Int, String] {
+fn parse_resource_rid(payload_json : String) -> Result[Int32, String] {
   match parse_ascii_int(payload_json.trim()) {
     Ok(value) => Ok(value)
     Err(err) =>
@@ -118,7 +118,7 @@ fn runtime_close_all_resources(runtime : Runtime) -> Unit {
 pub fn Runtime::add_resource(
   self : Runtime,
   name : String,
-) -> Result[Int, V8Error] {
+) -> Result[Int32, V8Error] {
   runtime_add_resource_entry(self, name, None, true)
 }
 
@@ -127,14 +127,14 @@ pub fn Runtime::add_resource_with_close(
   self : Runtime,
   name : String,
   on_close : () -> Unit,
-) -> Result[Int, V8Error] {
+) -> Result[Int32, V8Error] {
   runtime_add_resource_entry(self, name, Some(on_close), true)
 }
 
 ///|
 pub fn Runtime::ref_resource(
   self : Runtime,
-  rid : Int,
+  rid : Int32,
 ) -> Result[Bool, V8Error] {
   runtime_set_resource_ref_state(self, rid, true)
 }
@@ -142,7 +142,7 @@ pub fn Runtime::ref_resource(
 ///|
 pub fn Runtime::unref_resource(
   self : Runtime,
-  rid : Int,
+  rid : Int32,
 ) -> Result[Bool, V8Error] {
   runtime_set_resource_ref_state(self, rid, false)
 }
@@ -150,7 +150,7 @@ pub fn Runtime::unref_resource(
 ///|
 pub fn Runtime::get_resource_name(
   self : Runtime,
-  rid : Int,
+  rid : Int32,
 ) -> Result[String?, V8Error] {
   let open = ensure_resource_runtime_open(self)
   guard open is Ok(_) else { return Err(open.unwrap_err()) }
@@ -178,7 +178,7 @@ pub fn Runtime::list_resources(
 ///|
 pub fn Runtime::try_close_resource(
   self : Runtime,
-  rid : Int,
+  rid : Int32,
 ) -> Result[Bool, V8Error] {
   let open = ensure_resource_runtime_open(self)
   guard open is Ok(_) else { return Err(open.unwrap_err()) }
@@ -194,7 +194,7 @@ pub fn Runtime::try_close_resource(
 ///|
 pub fn Runtime::close_resource(
   self : Runtime,
-  rid : Int,
+  rid : Int32,
 ) -> Result[Unit, V8Error] {
   let closed = self.try_close_resource(rid)
   guard closed is Ok(_) else { return Err(closed.unwrap_err()) }

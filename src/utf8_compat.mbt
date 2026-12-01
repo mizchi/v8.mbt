@@ -2,7 +2,7 @@
 let utf8_replacement_char : Char = (65533).to_char().unwrap()
 
 ///|
-fn push_utf8_byte(bytes : Array[Byte], value : Int) -> Unit {
+fn push_utf8_byte(bytes : Array[Byte], value : Int32) -> Unit {
   bytes.push(value.to_byte())
 }
 
@@ -34,12 +34,12 @@ pub fn utf8_encode(text : String) -> Bytes {
 }
 
 ///|
-fn utf8_continuation_byte(value : Int) -> Bool {
+fn utf8_continuation_byte(value : Int32) -> Bool {
   value.land(192) == 128
 }
 
 ///|
-fn utf8_push_codepoint(builder : StringBuilder, code : Int) -> Unit {
+fn utf8_push_codepoint(builder : StringBuilder, code : Int32) -> Unit {
   match code.to_char() {
     Some(ch) => builder.write_char(ch)
     None => builder.write_char(utf8_replacement_char)
@@ -48,7 +48,7 @@ fn utf8_push_codepoint(builder : StringBuilder, code : Int) -> Unit {
 
 ///|
 pub fn utf8_decode_lossy(bytes : Bytes) -> String {
-  let builder = StringBuilder(size_hint=bytes.length())
+  let builder = StringBuilder(capacity=bytes.length())
   let mut i = 0
   while i < bytes.length() {
     let first = bytes[i].to_int()

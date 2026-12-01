@@ -77,13 +77,16 @@ pub fn[T] with_runtime_with_snapshot(Bytes, (Runtime) -> Result[T, V8Error]) -> 
 pub async fn[T] with_runtime_with_snapshot_async(Bytes, async (Runtime) -> Result[T, V8Error]) -> Result[T, V8Error]
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub suberror V8Error {
   DependencyMissing(String)
   ModuleClosed
   NativeError(String)
   PromiseClosed
   RuntimeClosed
-} derive(Eq, @debug.Debug)
+}
+pub fn V8Error::output(Self, &Logger) -> Unit
+pub fn V8Error::to_string(Self) -> String
 pub impl Show for V8Error
 
 // Types and methods
@@ -145,21 +148,22 @@ pub fn PromiseHandle::state(Self) -> Result[PromiseState, V8Error]
 
 type PromiseHandleState
 
+#derive(Eq, @debug.Debug)
 pub enum PromiseState {
   Pending
   Fulfilled
   Rejected
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for PromiseState
 
 pub struct Runtime {
   // private fields
 }
-pub fn Runtime::add_resource(Self, String) -> Result[Int, V8Error]
-pub fn Runtime::add_resource_with_close(Self, String, () -> Unit) -> Result[Int, V8Error]
+pub fn Runtime::add_resource(Self, String) -> Result[Int32, V8Error]
+pub fn Runtime::add_resource_with_close(Self, String, () -> Unit) -> Result[Int32, V8Error]
 pub fn Runtime::call_global_bytes(Self, String, Bytes) -> Result[Bytes, V8Error]
 pub fn Runtime::call_global_json(Self, String, String) -> Result[String, V8Error]
-pub fn Runtime::close_resource(Self, Int) -> Result[Unit, V8Error]
+pub fn Runtime::close_resource(Self, Int32) -> Result[Unit, V8Error]
 pub fn Runtime::dispose(Self) -> Unit
 pub fn Runtime::eval_async_bytes(Self, String) -> Result[Bytes, V8Error]
 pub fn Runtime::eval_async_bytes_with_name(Self, String, String) -> Result[Bytes, V8Error]
@@ -191,7 +195,7 @@ pub fn Runtime::eval_string(Self, String) -> Result[String, V8Error]
 pub fn Runtime::eval_string_with_name(Self, String, String) -> Result[String, V8Error]
 pub fn Runtime::get_global_bytes(Self, String) -> Result[Bytes, V8Error]
 pub fn Runtime::get_global_json(Self, String) -> Result[String, V8Error]
-pub fn Runtime::get_resource_name(Self, Int) -> Result[String?, V8Error]
+pub fn Runtime::get_resource_name(Self, Int32) -> Result[String?, V8Error]
 pub fn Runtime::install_deno_core_compat(Self) -> Result[Unit, V8Error]
 pub fn Runtime::install_node_compat(Self) -> Result[Unit, V8Error]
 pub fn Runtime::is_closed(Self) -> Bool
@@ -201,7 +205,7 @@ pub fn Runtime::load_modules(Self, Array[ModuleSource]) -> Result[Unit, V8Error]
 pub fn Runtime::perform_microtask_checkpoint(Self) -> Result[Unit, V8Error]
 pub fn Runtime::push_sync_bytes_op_response(Self, String, Bytes, Bytes) -> Result[Unit, V8Error]
 pub fn Runtime::push_sync_json_op_response(Self, String, String, String) -> Result[Unit, V8Error]
-pub fn Runtime::ref_resource(Self, Int) -> Result[Bool, V8Error]
+pub fn Runtime::ref_resource(Self, Int32) -> Result[Bool, V8Error]
 pub fn Runtime::register_async_bytes_callback(Self, String, (Bytes) -> Bytes) -> Result[Unit, V8Error]
 pub fn Runtime::register_async_bytes_op(Self, String) -> Result[Unit, V8Error]
 pub fn Runtime::register_async_bytes_result_callback(Self, String, (Bytes) -> Result[Bytes, String]) -> Result[Unit, V8Error]
@@ -237,8 +241,8 @@ pub fn Runtime::take_async_bytes_op(Self) -> Result[AsyncBytesOpRequest?, V8Erro
 pub fn Runtime::take_async_json_op(Self) -> Result[AsyncJsonOpRequest?, V8Error]
 pub fn Runtime::take_sync_bytes_op(Self) -> Result[SyncBytesOpRequest?, V8Error]
 pub fn Runtime::take_sync_json_op(Self) -> Result[SyncJsonOpRequest?, V8Error]
-pub fn Runtime::try_close_resource(Self, Int) -> Result[Bool, V8Error]
-pub fn Runtime::unref_resource(Self, Int) -> Result[Bool, V8Error]
+pub fn Runtime::try_close_resource(Self, Int32) -> Result[Bool, V8Error]
+pub fn Runtime::unref_resource(Self, Int32) -> Result[Bool, V8Error]
 
 pub struct RuntimeBuilder {
   // private fields
@@ -267,7 +271,7 @@ pub fn[T] RuntimeImage::with_runtime(Self, (Runtime) -> Result[T, V8Error]) -> R
 type RuntimeImageState
 
 pub struct RuntimeResource {
-  rid : Int
+  rid : Int32
   name : String
   is_ref : Bool
 }

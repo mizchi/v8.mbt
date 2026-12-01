@@ -48,7 +48,7 @@ async fn run_async_bytes_task(
 ///|
 fn spawn_async_json_task(
   runtime : Runtime,
-  group : @async.TaskGroup[Result[Unit, V8Error]],
+  group : @async.TaskGroup,
   op : AsyncJsonOpRequest,
   handler : AsyncJsonTaskHandler,
 ) -> Unit {
@@ -65,7 +65,7 @@ fn spawn_async_json_task(
 ///|
 fn spawn_async_bytes_task(
   runtime : Runtime,
-  group : @async.TaskGroup[Result[Unit, V8Error]],
+  group : @async.TaskGroup,
   op : AsyncBytesOpRequest,
   handler : AsyncBytesTaskHandler,
 ) -> Unit {
@@ -82,7 +82,7 @@ fn spawn_async_bytes_task(
 ///|
 fn drain_async_json_tasks(
   runtime : Runtime,
-  group : @async.TaskGroup[Result[Unit, V8Error]],
+  group : @async.TaskGroup,
 ) -> Result[Bool, V8Error] {
   if runtime.state.val.async_loop.json_handlers.is_empty() {
     return Ok(false)
@@ -115,7 +115,7 @@ fn drain_async_json_tasks(
 ///|
 fn drain_async_bytes_tasks(
   runtime : Runtime,
-  group : @async.TaskGroup[Result[Unit, V8Error]],
+  group : @async.TaskGroup,
 ) -> Result[Bool, V8Error] {
   if runtime.state.val.async_loop.bytes_handlers.is_empty() {
     return Ok(false)
@@ -148,7 +148,7 @@ fn drain_async_bytes_tasks(
 ///|
 fn pump_async_tasks_once(
   runtime : Runtime,
-  group : @async.TaskGroup[Result[Unit, V8Error]],
+  group : @async.TaskGroup,
 ) -> Result[Bool, V8Error] {
   let drained_json = drain_async_json_tasks(runtime, group)
   guard drained_json is Ok(_) else { return Err(drained_json.unwrap_err()) }
@@ -177,19 +177,32 @@ async fn wait_for_promise_handle_async(
   let begun = runtime_begin_async_loop(runtime)
   guard begun is Ok(_) else { return Err(begun.unwrap_err()) }
   defer runtime_end_async_loop(runtime)
+  let mut result : Result[Unit, V8Error] = Ok(())
   @async.with_task_group(group => {
     for ;; {
       let state = handle.state()
-      guard state is Ok(_) else { return Err(state.unwrap_err()) }
+      guard state is Ok(_) else {
+        result = Err(state.unwrap_err())
+        return
+      }
       if !(state.unwrap() is PromiseState::Pending) {
         break
       }
       let progressed = pump_async_tasks_once(runtime, group)
-      guard progressed is Ok(_) else { return Err(progressed.unwrap_err()) }
+      guard progressed is Ok(_) else {
+        result = Err(progressed.unwrap_err())
+        return
+      }
       let flushed = runtime.perform_microtask_checkpoint()
-      guard flushed is Ok(_) else { return Err(flushed.unwrap_err()) }
+      guard flushed is Ok(_) else {
+        result = Err(flushed.unwrap_err())
+        return
+      }
       let state = handle.state()
-      guard state is Ok(_) else { return Err(state.unwrap_err()) }
+      guard state is Ok(_) else {
+        result = Err(state.unwrap_err())
+        return
+      }
       if !(state.unwrap() is PromiseState::Pending) {
         break
       }
@@ -199,8 +212,8 @@ async fn wait_for_promise_handle_async(
         @async.sleep(1)
       }
     }
-    Ok(())
   })
+  result
 }
 
 ///|
@@ -210,15 +223,23 @@ pub async fn Runtime::run_event_loop_until_idle_async(
   let begun = runtime_begin_async_loop(self)
   guard begun is Ok(_) else { return Err(begun.unwrap_err()) }
   defer runtime_end_async_loop(self)
+  let mut result : Result[Unit, V8Error] = Ok(())
   @async.with_task_group(group => {
     for ;; {
       let progressed = pump_async_tasks_once(self, group)
-      guard progressed is Ok(_) else { return Err(progressed.unwrap_err()) }
+      guard progressed is Ok(_) else {
+        result = Err(progressed.unwrap_err())
+        return
+      }
       let flushed = self.perform_microtask_checkpoint()
-      guard flushed is Ok(_) else { return Err(flushed.unwrap_err()) }
+      guard flushed is Ok(_) else {
+        result = Err(flushed.unwrap_err())
+        return
+      }
       let has_ref_resources = runtime_has_ref_resources(self)
       guard has_ref_resources is Ok(_) else {
-        return Err(has_ref_resources.unwrap_err())
+        result = Err(has_ref_resources.unwrap_err())
+        return
       }
       if !progressed.unwrap() &&
         self.state.val.async_loop.pending_tasks == 0 &&
@@ -231,8 +252,8 @@ pub async fn Runtime::run_event_loop_until_idle_async(
         @async.sleep(1)
       }
     }
-    Ok(())
   })
+  result
 }
 
 ///|
